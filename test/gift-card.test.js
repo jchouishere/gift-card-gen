@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const gc = require('../js/gift-card.js');
+const gc = require('../demo/js/gift-card.js');
 
 test('generated codes certify', () => {
   for (let i = 0; i < 1000; i++) {

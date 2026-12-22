@@ -4,10 +4,10 @@ Generates gift-card-style random strings from a ruleset (a character pool per se
 
 ## Quick start
 
-Open `index.html` in a browser. Run tests with `npm test` (Node 20+).
+Open `demo/index.html` in a browser. Run tests with `npm test` (Node 20+).
 
 ```js
-const gc = require('./js/gift-card.js');
+const gc = require('./demo/js/gift-card.js');
 const code = gc.generate();
 const verif = gc.verificationCode(code);
 gc.certify(code, verif); // true
