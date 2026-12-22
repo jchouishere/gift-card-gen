@@ -19,7 +19,7 @@
       <summary>Ruleset</summary>
       <p><select id="preset" aria-label="Preset"></select></p>
       <div id="rows"></div>
-      <button id="add">Add segment</button> <button id="save">Save JSON</button>
+      <button id="add">Add segment</button> <button id="save">Save</button> <button id="load">Load saved</button>
       <p id="info" role="status"></p>
     </details>
   </main>
@@ -94,28 +94,31 @@
       readRules();
     }
 
-    async function save() {
+    const KEY = 'gift-card-gen.ruleset';
+
+    function save() {
       if (!rules) return;
-      const json = JSON.stringify(rules, null, 2) + '\n';
       try {
-        if (window.showSaveFilePicker) {
-          const file = await showSaveFilePicker({ suggestedName: 'ruleset.json' });
-          const out = await file.createWritable();
-          await out.write(json);
-          await out.close();
-          $('info').textContent = `Saved ${file.name}.`;
-        } else {
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-          a.download = 'ruleset.json';
-          a.click();
-          $('info').textContent = 'Downloaded ruleset.json.';
-        }
-      } catch (e) {
-        if (e.name !== 'AbortError') $('info').textContent = 'Could not save: ' + e.message;
+        localStorage.setItem(KEY, JSON.stringify(rules));
+        $('info').textContent = 'Saved in this browser.';
+      } catch {
+        $('info').textContent = 'This browser blocked saving.';
+      }
+    }
+
+    function restore() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        if (!saved) { $('info').textContent = 'Nothing saved yet.'; return; }
+        $('rows').textContent = '';
+        saved.segments.forEach(addRow);
+        readRules();
+      } catch {
+        $('info').textContent = 'Could not load the saved ruleset.';
       }
     }
     $('save').onclick = save;
+    $('load').onclick = restore;
 
     Object.keys(PRESETS).forEach((name) => $('preset').add(new Option(name)));
     $('preset').onchange = (e) => load(e.target.value);
