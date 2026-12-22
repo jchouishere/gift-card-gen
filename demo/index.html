@@ -19,7 +19,7 @@
       <summary>Ruleset</summary>
       <p><select id="preset" aria-label="Preset"></select></p>
       <div id="rows"></div>
-      <button id="add">Add segment</button>
+      <button id="add">Add segment</button> <button id="save">Save JSON</button>
       <p id="info" role="status"></p>
     </details>
   </main>
@@ -93,6 +93,29 @@
       PRESETS[name].forEach(addRow);
       readRules();
     }
+
+    async function save() {
+      if (!rules) return;
+      const json = JSON.stringify(rules, null, 2) + '\n';
+      try {
+        if (window.showSaveFilePicker) {
+          const file = await showSaveFilePicker({ suggestedName: 'ruleset.json' });
+          const out = await file.createWritable();
+          await out.write(json);
+          await out.close();
+          $('info').textContent = `Saved ${file.name}.`;
+        } else {
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
+          a.download = 'ruleset.json';
+          a.click();
+          $('info').textContent = 'Downloaded ruleset.json.';
+        }
+      } catch (e) {
+        if (e.name !== 'AbortError') $('info').textContent = 'Could not save: ' + e.message;
+      }
+    }
+    $('save').onclick = save;
 
     Object.keys(PRESETS).forEach((name) => $('preset').add(new Option(name)));
     $('preset').onchange = (e) => load(e.target.value);
