@@ -1,31 +1,5 @@
-.giftcard{
-	font:bold 42px "Courier New", Courier, monospace;
-	font-style:normal;
-	color:#423542;
-	background:#FFF68F;
-	border:8px dashed #82826a;
-	text-shadow:-2px 1px 0px #fff;
-	box-shadow:-1px 0px 7px #000000;
-	-moz-box-shadow:-1px 0px 7px #000000;
-	-webkit-box-shadow:-1px 0px 7px #000000;
-	border-radius:75px 20px 75px 20px;
-	-moz-border-radius:75px 20px 75px 20px;
-	-webkit-border-radius:75px 20px 75px 20px;
-	padding:35px 77px;
-	cursor:pointer;
-	//margin:0 auto;
-
-	width:600px;
-	position:absolute;
-	left:50%;
-	top:50%;
-	margin:-75px 0 0 -380px;
-
-	
-}
-
-.giftcard:active{
-	cursor:pointer;
-	position:relative;
-	top:2px;
-}
+:root { color-scheme: light dark; }
+body { font-family: system-ui, sans-serif; margin: 0; min-height: 100vh; display: grid; place-items: center; text-align: center; }
+main { padding: 1rem; }
+.giftcard { display: block; font: bold clamp(1rem, 4.5vw, 2.5rem) "Courier New", monospace; color: #423542; background: #fff68f; border: 6px dashed #82826a; border-radius: 48px 16px; padding: 2rem; box-shadow: 0 2px 10px #0006; }
+button { font: inherit; padding: .6rem 1.2rem; cursor: pointer; }

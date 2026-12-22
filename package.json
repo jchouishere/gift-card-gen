@@ -1,0 +1,5 @@
+{
+  "name": "gift-card-gen",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}

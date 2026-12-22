@@ -1,19 +1,28 @@
-<html>
-	<head>
-		<script src="http://ajax.googleapis.com/ajax/libs/jquery/1.2.6/jquery.min.js" type="text/javascript"></script>
-		<script src="js/gc-0.50.js" type="text/javascript"></script>
-
-		<script type="text/javascript">
-			$(function() {
-				for (i = 1; i <= 20; i++) {
-					var code = genCode();
-					$('body').append('<div>' + code + '&nbsp;&nbsp;&nbsp;(' + genVerif(code) + ')</div>');
-				}
-			});
-  		</script>
-
-	</head>
-	<body>
-
-	</body>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gift-card-gen demo</title>
+  <link rel="stylesheet" href="css/gc.css">
+</head>
+<body>
+  <main>
+    <h1>gift-card-gen</h1>
+    <p>Demo codes only. They have no monetary value.</p>
+    <output id="card" class="giftcard"></output>
+    <p id="verif"></p>
+    <button id="new">New code</button>
+  </main>
+  <script src="js/gift-card.js"></script>
+  <script>
+    function show() {
+      const code = GiftCard.generate();
+      document.getElementById('card').textContent = code;
+      document.getElementById('verif').textContent = 'Verification: ' + GiftCard.verificationCode(code);
+    }
+    document.getElementById('new').addEventListener('click', show);
+    show();
+  </script>
+</body>
 </html>
