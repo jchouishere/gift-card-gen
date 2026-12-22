@@ -1,8 +1,0 @@
-{
-  "segments": [
-    { "length": 5, "pool": "ABBCDEFGGG" },
-    { "length": 5, "pool": "ABCDEFGXXYYZZZ13579" },
-    { "length": 5, "pool": "ABDFHJLNPRTVXZ2468" },
-    { "length": 5, "pool": "BDFHJLMOPRSUVXY2222244444666668888899999" }
-  ]
-}

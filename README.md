@@ -1,23 +1,16 @@
 # gift-card-gen
 
-Generates gift-card-style random strings from a ruleset (a character pool per segment), with validation and a 4-digit verification code. Written in TypeScript with no runtime dependencies.
+Generates gift-card-style random strings from a ruleset (a character pool per segment), with validation and a 4-digit verification code. Plain JavaScript, no dependencies.
 
 ## Quick start
 
-Needs Node 22.12+.
+Open `index.html` in a browser. Run tests with `npm test` (Node 20+).
 
-```bash
-npm install
-npm run dev     # local demo
-npm test
-npm run build   # static site in dist/
-```
-
-```ts
-import { generate, verificationCode, certify } from './src/gift-card';
-
-const code = generate();
-certify(code, verificationCode(code)); // true
+```js
+const gc = require('./js/gift-card.js');
+const code = gc.generate();
+const verif = gc.verificationCode(code);
+gc.certify(code, verif); // true
 ```
 
 ## Default ruleset
@@ -31,7 +24,7 @@ Format: `XXXXX-XXXXX-XXXXX-XXXXX`. Repeated characters in a pool are more likely
 | 11–15 | `ABDFHJLNPRTVXZ2468` |
 | 16–20 | `BDFHJLMOPRSUVXY2222244444666668888899999` |
 
-The default lives in `src/ruleset.json`. You can also edit it in the demo, or pass your own to `generate`, `validate` or `certify`.
+To use your own, pass `{ segments: [{ length, pool }, ...] }` to `generate`, `validate` or `certify`.
 
 ## Verification code
 
@@ -46,15 +39,9 @@ This is a demo, not a payment system. The rules and verification formula are pub
 
 ## Roadmap
 
+- Load rulesets from a config file
+- Choose a ruleset in the demo page
 - Performance optimization
-
-## Reflection: what use is this in 2026?
-
-As a gift card system, none: the rules are public, so anyone can make codes that pass. As a library, very little.
-
-It still works as a small teaching example of why client-side validation isn't security, and as a source of mock data for checkout screens. Mostly it's a time capsule and practice ground: it went from jQuery 1.2.6 to TypeScript and CI, with a long-standing `validate()` bug found along the way.
-
-Making it useful would take a redemption service with server-issued codes, single use and rate limiting.
 
 ## Disclaimer
 

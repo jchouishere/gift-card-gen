@@ -1,7 +1,0 @@
-:root { color-scheme: light dark; font-family: system-ui, sans-serif; }
-body { margin: 0; padding: 2rem 1rem; }
-main { max-width: 42rem; margin: auto; text-align: center; }
-#card { display: block; font: bold clamp(1rem, 4.5vw, 2rem) ui-monospace, monospace; color: #423542; background: #fff68f; border: 6px dashed #82826a; border-radius: 48px 16px; padding: 2rem 1rem; }
-button { font: inherit; padding: .5rem 1rem; margin: .25rem; cursor: pointer; }
-textarea { box-sizing: border-box; width: 100%; font: .85rem ui-monospace, monospace; }
-#error { color: #d33; }
