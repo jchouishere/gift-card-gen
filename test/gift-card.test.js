@@ -13,5 +13,18 @@ test('generated codes certify', () => {
 test('rejects bad input', () => {
   assert.ok(!gc.validate(''));
   assert.ok(!gc.validate('11111-11111-11111-11111'));
-  assert.ok(!gc.certify(gc.generate(), '0'));
+  const code = gc.generate();
+  assert.ok(!gc.certify(code, ''));
+});
+
+test('check character catches any single wrong character', () => {
+  const code = gc.generate();
+  const check = gc.verificationCode(code);
+  for (let i = 0; i < code.length; i++) {
+    if (code[i] === '-') continue;
+    for (const ch of '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+      if (ch === code[i]) continue;
+      assert.notStrictEqual(gc.verificationCode(code.slice(0, i) + ch + code.slice(i + 1)), check);
+    }
+  }
 });

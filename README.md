@@ -1,6 +1,6 @@
 # gift-card-gen
 
-Generates gift-card-style random strings from a ruleset (a character pool per segment), with validation and a 4-digit verification code. Plain JavaScript, no dependencies.
+Generates gift-card-style random strings from a ruleset (a character pool per segment), with validation and a check character. Plain JavaScript, no dependencies.
 
 ## Quick start
 
@@ -26,12 +26,9 @@ Format: `XXXXX-XXXXX-XXXXX-XXXXX`. Repeated characters in a pool are more likely
 
 To use your own, pass `{ segments: [{ length, pool }, ...] }` to `generate`, `validate` or `certify`.
 
-## Verification code
+## Check character
 
-- A = count of digits (5 if none)
-- B = count of odd digits (2 if none)
-- C = count of `A B C D X Y Z` (7 if none)
-- Take `|ceil(A × C × (B − C) × (B + C) × π)|`, left-pad with `5` to 4 digits, keep the first 4.
+Each code has one check character, calculated with Luhn mod 36 over `0-9A-Z`. It catches every single wrong character and most swaps of neighboring characters. It is for typos only and provides no security.
 
 ## Security
 

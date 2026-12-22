@@ -31,13 +31,19 @@
     return chars.length === pools.length && pools.every((pool, i) => pool.includes(chars[i]));
   }
 
+  // Luhn mod 36 check character over the code without dashes.
+  const ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
   function verificationCode(code) {
-    const count = (re, fallback) => (code.match(re) || []).length || fallback;
-    const a = count(/[0-9]/g, 5);
-    const b = count(/[13579]/g, 2);
-    const c = count(/[ABCDXYZ]/g, 7);
-    const seed = Math.abs(Math.ceil(a * c * (b - c) * (b + c) * Math.PI));
-    return String(seed).padStart(4, '5').slice(0, 4);
+    const chars = String(code).replace(/-/g, '').trim();
+    let factor = 2;
+    let sum = 0;
+    for (let i = chars.length - 1; i >= 0; i--) {
+      const n = factor * ALPHABET.indexOf(chars[i]);
+      sum += Math.floor(n / 36) + (n % 36);
+      factor = 3 - factor;
+    }
+    return ALPHABET[(36 - (sum % 36)) % 36];
   }
 
   function certify(code, verif, ruleset = RULESET) {
