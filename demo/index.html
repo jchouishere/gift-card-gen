@@ -12,17 +12,96 @@
     <p>Demo codes only. They have no monetary value.</p>
     <output id="card" class="giftcard"></output>
     <p id="verif"></p>
-    <button id="new">New code</button>
+    <button id="new">New code</button> <button id="copy">Copy</button>
+    <p><input id="try" placeholder="Type a code plus its check character" aria-label="Code to check" autocomplete="off"></p>
+    <p id="result" role="status"></p>
+    <details>
+      <summary>Ruleset</summary>
+      <p><select id="preset" aria-label="Preset"></select></p>
+      <div id="rows"></div>
+      <button id="add">Add segment</button>
+      <p id="info" role="status"></p>
+    </details>
   </main>
   <script src="js/gift-card.min.js"></script>
   <script>
-    function show() {
-      const code = GiftCard.generate();
-      document.getElementById('card').textContent = code;
-      document.getElementById('verif').textContent = 'Verification: ' + GiftCard.verificationCode(code);
+    const $ = (id) => document.getElementById(id);
+    const PRESETS = {
+      Original: GiftCard.RULESET.segments,
+      'Digits only': Array(4).fill({ length: 4, pool: '0123456789' }),
+      'No look-alikes': Array(3).fill({ length: 5, pool: '23456789ACDEFGHJKMNPQRTVWXYZ' }),
+    };
+    let rules, code = '', timer;
+
+    function readRules() {
+      const segments = [...$('rows').children].map((row) => ({
+        length: Number(row.children[0].value),
+        pool: row.children[1].value.toUpperCase(),
+      }));
+      const ok = segments.length && segments.every((s) =>
+        Number.isInteger(s.length) && s.length >= 1 && s.length <= 8 && /^[A-Z0-9]+$/.test(s.pool));
+      rules = ok ? { segments } : null;
+      $('new').disabled = !ok;
+      if (!ok) { $('info').textContent = 'Each segment needs a length of 1–8 and a pool of A–Z or 0–9.'; return; }
+      const bits = segments.reduce((n, s) => n + s.length * Math.log2(new Set(s.pool).size), 0);
+      $('info').textContent = `About 10^${Math.floor(bits * Math.log10(2))} possible codes.`;
+      show();
     }
-    document.getElementById('new').addEventListener('click', show);
-    show();
+
+    function addRow({ length, pool }) {
+      if ($('rows').children.length >= 6) return;
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.innerHTML = '<input type="number" min="1" max="8" aria-label="Length"><input aria-label="Character pool" spellcheck="false"><button aria-label="Remove segment">✕</button>';
+      row.children[0].value = length;
+      row.children[1].value = pool;
+      row.children[2].onclick = () => { row.remove(); readRules(); };
+      $('rows').append(row);
+    }
+
+    // Scramble, then reveal the code from left to right.
+    function show() {
+      if (!rules) return;
+      code = GiftCard.generate(rules);
+      $('verif').textContent = 'Check character: ' + GiftCard.verificationCode(code);
+      clearInterval(timer);
+      const noise = GiftCard.generate(rules);
+      let i = matchMedia('(prefers-reduced-motion: reduce)').matches ? code.length : 0;
+      const tick = () => {
+        $('card').textContent = code.slice(0, i) + noise.slice(i);
+        if (i++ >= code.length) clearInterval(timer);
+      };
+      timer = setInterval(tick, 25);
+      tick();
+      check();
+    }
+
+    function check() {
+      const chars = $('try').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!chars || !rules) { $('result').textContent = ''; return; }
+      const size = rules.segments.reduce((n, s) => n + s.length, 0);
+      const body = chars.slice(0, size);
+      $('result').textContent =
+        chars.length !== size + 1 ? `Enter ${size + 1} characters (${chars.length} so far).`
+        : !GiftCard.validate(body, rules) ? '✗ Doesn’t fit the ruleset.'
+        : GiftCard.verificationCode(body) !== chars[size] ? '✗ Check character mismatch: look for a typo.'
+        : '✓ Well formed. This doesn’t mean it’s a real card.';
+    }
+
+    function load(name) {
+      $('rows').textContent = '';
+      PRESETS[name].forEach(addRow);
+      readRules();
+    }
+
+    Object.keys(PRESETS).forEach((name) => $('preset').add(new Option(name)));
+    $('preset').onchange = (e) => load(e.target.value);
+    $('rows').oninput = readRules;
+    $('add').onclick = () => { addRow({ length: 4, pool: 'ABC123' }); readRules(); };
+    $('new').onclick = show;
+    $('copy').onclick = () => navigator.clipboard.writeText(code);
+    $('try').oninput = check;
+    load('Original');
   </script>
 </body>
 </html>
