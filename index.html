@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>gift-card-gen</title>
+</head>
+<body>
+  <main>
+    <h1>gift-card-gen</h1>
+    <p>Demo codes only. They have no monetary value.</p>
+    <output id="card"></output>
+    <p id="verif"></p>
+    <button id="new">New code</button><button id="copy">Copy</button>
+    <details>
+      <summary>Ruleset</summary>
+      <textarea id="rules" rows="14" spellcheck="false" aria-label="Ruleset JSON"></textarea>
+      <p>Edit, then press New code.</p>
+    </details>
+    <p id="error" role="alert"></p>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
