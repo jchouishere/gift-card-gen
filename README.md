@@ -40,6 +40,21 @@ This is a demo, not a payment system. The rules and verification formula are pub
 - Choose a ruleset in the demo page
 - Performance optimization
 
+## Using GUIDs for randomness
+
+A v4 GUID from `crypto.randomUUID()` is a legitimate random source, with 122 random bits. It is no more random than `crypto.getRandomValues()`, which this project uses.
+
+- Don't use v1 or v7 GUIDs (they contain timestamps), sequential database GUIDs, or GUIDs supplied by a user.
+- How guessable a finished code is depends on the pools and code length (about 76 bits for the original ruleset), not on the GUID.
+
+## Reflection: what use is this in 2026?
+
+As a gift card system, none: the rules are public, so anyone can make codes that pass. As a library, very little.
+
+It still works as a small teaching example of why client-side validation isn't security, and as a source of mock data for checkout screens. Mostly it's a time capsule and practice ground: it started with jQuery 1.2.6, had a long-standing `validate()` bug found along the way, and has tried TypeScript, CI and back again.
+
+Making it useful would take a redemption service with server-issued codes, single use and rate limiting.
+
 ## Disclaimer
 
 Do not use this project to generate or guess codes for any real gift card (Amazon, iTunes, etc.). The author assumes no liability for illegal use.
