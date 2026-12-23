@@ -38,6 +38,10 @@ Each code has one check character, calculated with Luhn mod 36 over `0-9A-Z`. It
 - `single`: one `getRandomValues()` call per character.
 - `guid`: digits drawn from `crypto.randomUUID()`.
 
+## Speed race
+
+The demo’s **Million-code race** generates 1,000,000 codes per random mode in your browser. Modes take turns in equal time slices, and only generation time is counted.
+
 ## Security
 
 This is a demo, not a payment system. The rules and verification formula are public, so anyone can make codes that pass. A real system needs random codes issued and checked by a server, stored in a database, with single-use redemption and rate limiting.

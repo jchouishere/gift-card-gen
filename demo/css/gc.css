@@ -7,6 +7,7 @@ input, select { font: inherit; padding: .4rem; }
 #try { width: min(100%, 28rem); box-sizing: border-box; }
 details { max-width: 32rem; margin: 1rem auto; text-align: left; }
 summary { cursor: pointer; font-weight: bold; }
+#track { width: 100%; max-width: 900px; border-radius: 12px; margin-top: .5rem; }
 .row { display: flex; gap: .5rem; margin-bottom: .5rem; }
 .row input:first-child { width: 4rem; }
 .row input:nth-child(2) { flex: 1; min-width: 0; font-family: ui-monospace, monospace; }

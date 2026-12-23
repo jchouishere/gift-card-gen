@@ -27,6 +27,12 @@
       <button id="add">Add segment</button> <button id="save">Save</button> <button id="load">Load saved</button>
       <p id="info" role="status"></p>
     </details>
+    <section>
+      <h2>Million-code race</h2>
+      <button id="race">Start race</button>
+      <canvas id="track" width="900" height="330" aria-label="Race between random modes"></canvas>
+      <p id="results" role="status"></p>
+    </section>
   </main>
   <script src="js/gift-card.min.js"></script>
   <script>
@@ -133,7 +139,9 @@
     $('mode').onchange = show;
     $('copy').onclick = () => navigator.clipboard.writeText(code);
     $('try').oninput = check;
+    window.currentRules = () => rules;
     load('Original');
   </script>
+  <script src="js/race.js"></script>
 </body>
 </html>
