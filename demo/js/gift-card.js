@@ -10,19 +10,48 @@
     ],
   };
 
-  // Uniform integer in [0, max) from a cryptographic source (rejection sampling).
-  function randomIndex(max) {
+  // Uniform integer in [0, max) from 32-bit random values (rejection sampling).
+  function uniform(next, max) {
     const limit = 2 ** 32 - (2 ** 32 % max);
-    const buf = new Uint32Array(1);
-    do { root.crypto.getRandomValues(buf); } while (buf[0] >= limit);
-    return buf[0] % max;
+    let n;
+    do { n = next(); } while (n >= limit);
+    return n % max;
   }
 
-  function generate(ruleset = RULESET) {
-    return ruleset.segments
-      .map(({ length, pool }) =>
-        Array.from({ length }, () => pool[randomIndex(pool.length)]).join(''))
-      .join('-');
+  const one = new Uint32Array(1);
+  const single = () => root.crypto.getRandomValues(one)[0];
+
+  const buf = new Uint32Array(1024);
+  let at = buf.length;
+  function batched() {
+    if (at === buf.length) { root.crypto.getRandomValues(buf); at = 0; }
+    return buf[at++];
+  }
+
+  const picker = (next) => (pool, length) =>
+    Array.from({ length }, () => pool[uniform(next, pool.length)]).join('');
+
+  // One v4 GUID per 12 characters, skipping the version and variant digits.
+  function fromGuid(pool, length) {
+    const size = BigInt(pool.length);
+    let out = '';
+    let n;
+    for (let i = 0; i < length; i++, n /= size) {
+      if (i % 12 === 0) {
+        const hex = root.crypto.randomUUID().replace(/-/g, '');
+        n = BigInt('0x' + hex.slice(0, 12) + hex.slice(13, 16) + hex.slice(17));
+      }
+      out += pool[Number(n % size)];
+    }
+    return out;
+  }
+
+  const MODES = { batched: picker(batched), single: picker(single), guid: fromGuid };
+
+  function generate(ruleset = RULESET, mode = 'batched') {
+    const pick = MODES[mode];
+    if (!pick) throw new Error('Unknown mode: ' + mode);
+    return ruleset.segments.map(({ length, pool }) => pick(pool, length)).join('-');
   }
 
   function validate(code, ruleset = RULESET) {

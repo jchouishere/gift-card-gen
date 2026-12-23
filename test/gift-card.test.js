@@ -10,6 +10,13 @@ test('generated codes certify', () => {
   }
 });
 
+test('every mode follows the ruleset', () => {
+  for (const mode of ['batched', 'single', 'guid']) {
+    for (let i = 0; i < 200; i++) assert.ok(gc.validate(gc.generate(gc.RULESET, mode)), mode);
+  }
+  assert.throws(() => gc.generate(gc.RULESET, 'nope'));
+});
+
 test('rejects bad input', () => {
   assert.ok(!gc.validate(''));
   assert.ok(!gc.validate('11111-11111-11111-11111'));

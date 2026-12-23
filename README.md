@@ -30,6 +30,14 @@ To use your own, pass `{ segments: [{ length, pool }, ...] }` to `generate`, `va
 
 Each code has one check character, calculated with Luhn mod 36 over `0-9A-Z`. It catches every single wrong character and most swaps of neighboring characters. It is for typos only and provides no security.
 
+## Random modes
+
+`generate(ruleset, mode)` accepts:
+
+- `batched` (default): `getRandomValues()` in blocks of 1,024. Fastest.
+- `single`: one `getRandomValues()` call per character.
+- `guid`: digits drawn from `crypto.randomUUID()`.
+
 ## Security
 
 This is a demo, not a payment system. The rules and verification formula are public, so anyone can make codes that pass. A real system needs random codes issued and checked by a server, stored in a database, with single-use redemption and rate limiting.
@@ -42,7 +50,7 @@ This is a demo, not a payment system. The rules and verification formula are pub
 
 ## Using GUIDs for randomness
 
-A v4 GUID from `crypto.randomUUID()` is a legitimate random source, with 122 random bits. It is no more random than `crypto.getRandomValues()`, which this project uses.
+A v4 GUID from `crypto.randomUUID()` is a legitimate random source, with 122 random bits. It is no more random than `crypto.getRandomValues()`, which this project uses by default.
 
 - Don't use v1 or v7 GUIDs (they contain timestamps), sequential database GUIDs, or GUIDs supplied by a user.
 - How guessable a finished code is depends on the pools and code length (about 76 bits for the original ruleset), not on the GUID.

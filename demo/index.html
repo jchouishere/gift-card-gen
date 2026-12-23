@@ -18,6 +18,11 @@
     <details>
       <summary>Ruleset</summary>
       <p><select id="preset" aria-label="Preset"></select></p>
+      <p><label>Random mode <select id="mode">
+        <option value="batched">Batched (fastest)</option>
+        <option value="single">One call per character</option>
+        <option value="guid">GUID</option>
+      </select></label></p>
       <div id="rows"></div>
       <button id="add">Add segment</button> <button id="save">Save</button> <button id="load">Load saved</button>
       <p id="info" role="status"></p>
@@ -62,7 +67,7 @@
     // Scramble, then reveal the code from left to right.
     function show() {
       if (!rules) return;
-      code = GiftCard.generate(rules);
+      code = GiftCard.generate(rules, $('mode').value);
       $('verif').textContent = 'Check character: ' + GiftCard.verificationCode(code);
       clearInterval(timer);
       const noise = GiftCard.generate(rules);
@@ -125,6 +130,7 @@
     $('rows').oninput = readRules;
     $('add').onclick = () => { addRow({ length: 4, pool: 'ABC123' }); readRules(); };
     $('new').onclick = show;
+    $('mode').onchange = show;
     $('copy').onclick = () => navigator.clipboard.writeText(code);
     $('try').oninput = check;
     load('Original');
